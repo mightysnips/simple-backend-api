@@ -1,0 +1,129 @@
+name: Deploy to VM
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies and generate lock file
+      run: |
+        npm install
+        # Ensure package-lock.json exists
+        if [ ! -f package-lock.json ]; then
+          npm install --package-lock-only
+        fi
+    
+    - name: Create deployment package
+      run: |
+        # package-lock.json should exist after npm install
+        tar -czf deploy.tar.gz server.js package.json package-lock.json deploy.sh
+    
+    - name: Deploy to VM
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.VM_HOST }}
+        username: ${{ secrets.VM_USERNAME }}
+        key: ${{ secrets.VM_SSH_KEY }}
+        port: 22
+        source: "deploy.tar.gz"
+        target: "/home/azureuser"
+    
+    - name: Execute deployment on VM
+      uses: appleboy/ssh-action@v1.0.3
+      with:
+        host: ${{ secrets.VM_HOST }}
+        username: ${{ secrets.VM_USERNAME }}
+        key: ${{ secrets.VM_SSH_KEY }}
+        port: 22
+        script: |
+          set -e
+          
+          APP_DIR="/home/azureuser/app"
+          LOG_FILE="$APP_DIR/app.log"
+          
+          echo "Starting deployment..."
+          
+          # Create app directory if it doesn't exist
+          mkdir -p $APP_DIR
+          cd $APP_DIR
+          
+          # Extract deployment package
+          echo "Extracting deployment package..."
+          tar -xzf /home/azureuser/deploy.tar.gz -C $APP_DIR
+          rm /home/azureuser/deploy.tar.gz
+          
+          # Make deploy script executable
+          chmod +x $APP_DIR/deploy.sh
+          
+          # Install/update dependencies
+          echo "Installing dependencies..."
+          npm ci --production
+          
+          # Stop existing process if running
+          echo "Stopping existing server..."
+          pkill -f "node server.js" || true
+          sleep 2
+          
+          # Try to set capability to bind to port 80 without root
+          # If this fails, we'll use sudo as fallback
+          echo "Configuring port 80 access..."
+          NODE_PATH=$(which node)
+          if [ -n "$NODE_PATH" ]; then
+            sudo setcap 'cap_net_bind_service=+ep' $NODE_PATH 2>/dev/null || {
+              echo "Note: Could not set capabilities. Will use sudo to start server."
+            }
+          fi
+          
+          # Start the application
+          echo "Starting server..."
+          # Try to start without sudo first
+          nohup node server.js > $LOG_FILE 2>&1 &
+          SERVER_PID=$!
+          sleep 3
+          
+          # Check if server is running, if not try with sudo
+          if ! pgrep -f "node server.js" > /dev/null; then
+            echo "Server failed to start without sudo, trying with sudo..."
+            pkill -f "node server.js" || true
+            sleep 1
+            sudo nohup node server.js > $LOG_FILE 2>&1 &
+            sleep 3
+          fi
+          
+          # Verify the server is running
+          if pgrep -f "node server.js" > /dev/null; then
+            echo "Server started successfully"
+            echo "Server PID: $(pgrep -f 'node server.js')"
+          else
+            echo "Server failed to start. Checking logs..."
+            cat $LOG_FILE || true
+            exit 1
+          fi
+          
+          # Test the endpoint
+          echo "Testing endpoint..."
+          sleep 3
+          if curl -f http://localhost:80/sayHello; then
+            echo ""
+            echo "Deployment successful! Endpoint is responding correctly."
+          else
+            echo "Endpoint test failed. Checking logs..."
+            cat $LOG_FILE || true
+            exit 1
+          fi
+
