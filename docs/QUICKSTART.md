@@ -26,10 +26,10 @@ git push -u origin main
 ssh-keygen -t rsa -b 4096 -C "github-actions" -f ~/.ssh/vm_deploy_key
 
 # Copy public key to VM
-ssh-copy-id -i ~/.ssh/vm_deploy_key.pub azureuser@20.51.236.86
+ssh-copy-id -i ~/.ssh/vm_deploy_key.pub azureuser@<VM_IP>
 
 # Test connection
-ssh -i ~/.ssh/vm_deploy_key azureuser@20.51.236.86
+ssh -i ~/.ssh/vm_deploy_key azureuser@<VM_IP>
 ```
 
 ## Step 4: Configure GitHub Secrets (1 minute)
@@ -37,14 +37,14 @@ ssh -i ~/.ssh/vm_deploy_key azureuser@20.51.236.86
 Go to: Repository → Settings → Secrets and variables → Actions
 
 Add these secrets:
-- **VM_HOST**: `20.51.236.86`
+- **VM_HOST**: `<VM_IP>`
 - **VM_USERNAME**: `azureuser`
 - **VM_SSH_KEY**: Content of `~/.ssh/vm_deploy_key` (private key)
 
 ## Step 5: Prepare VM (Run once)
 
 ```bash
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 
 # Install Node.js
 curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
@@ -73,7 +73,7 @@ Check deployment status:
 ## Step 7: Verify
 
 ```bash
-curl http://20.51.236.86/sayHello
+curl http://<VM_IP>/sayHello
 ```
 
 Expected: `{"message":"Hello User"}`

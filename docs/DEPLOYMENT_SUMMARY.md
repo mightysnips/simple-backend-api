@@ -49,7 +49,7 @@ simple-backend-api/
 
 ## Required GitHub Secrets
 
-1. **VM_HOST**: `20.51.236.86`
+1. **VM_HOST**: `<VM_IP>`
 2. **VM_USERNAME**: `azureuser`
 3. **VM_SSH_KEY**: Private SSH key for VM access
 
@@ -79,7 +79,7 @@ After deployment, verify the API:
 
 ```bash
 # From external machine
-curl http://20.51.236.86/sayHello
+curl http://<VM_IP>/sayHello
 
 # Expected response
 {"message":"Hello User"}

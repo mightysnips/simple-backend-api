@@ -55,7 +55,7 @@ ssh-keygen -t rsa -b 4096 -C "github-actions-deploy" -f ~/.ssh/vm_deploy_key
 2. Copy the **public key** to your VM:
 ```bash
 # Option 1: Use ssh-copy-id
-ssh-copy-id -i ~/.ssh/vm_deploy_key.pub azureuser@20.51.236.86
+ssh-copy-id -i ~/.ssh/vm_deploy_key.pub azureuser@<VM_IP>
 
 # Option 2: Manual copy
 cat ~/.ssh/vm_deploy_key.pub
@@ -64,7 +64,7 @@ cat ~/.ssh/vm_deploy_key.pub
 
 3. Test SSH connection:
 ```bash
-ssh -i ~/.ssh/vm_deploy_key azureuser@20.51.236.86
+ssh -i ~/.ssh/vm_deploy_key azureuser@<VM_IP>
 ```
 
 ## Step 4: Configure GitHub Secrets
@@ -78,7 +78,7 @@ Add the following secrets:
 
 ### Secret 1: VM_HOST
 - **Name**: `VM_HOST`
-- **Value**: `20.51.236.86`
+- **Value**: `<VM_IP>`
 - Click **Add secret**
 
 ### Secret 2: VM_USERNAME
@@ -100,7 +100,7 @@ Add the following secrets:
 SSH into your VM and run the following:
 
 ```bash
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 ```
 
 ### Install Node.js
@@ -160,7 +160,7 @@ git push
 
 1. Test the API endpoint:
 ```bash
-curl http://20.51.236.86/sayHello
+curl http://<VM_IP>/sayHello
 ```
 
 Expected response:
@@ -172,7 +172,7 @@ Expected response:
 
 2. Check server status on VM:
 ```bash
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 ps aux | grep node
 curl http://localhost:80/sayHello
 ```
@@ -187,7 +187,7 @@ curl http://localhost:80/sayHello
 - Verify SSH key is correctly added to GitHub secrets
 - Ensure public key is in VM's `~/.ssh/authorized_keys`
 - Check VM firewall allows SSH (port 22)
-- Test SSH connection manually: `ssh -i ~/.ssh/vm_deploy_key azureuser@20.51.236.86`
+- Test SSH connection manually: `ssh -i ~/.ssh/vm_deploy_key azureuser@<VM_IP>`
 
 ### Workflow Fails: Permission Denied on Port 80
 

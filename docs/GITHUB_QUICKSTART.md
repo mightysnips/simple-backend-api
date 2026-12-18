@@ -59,7 +59,7 @@ ssh-keygen -t rsa -b 4096 -C "github-actions-deploy" -f $env:USERPROFILE\.ssh\vm
 Get-Content $env:USERPROFILE\.ssh\vm_deploy_key.pub
 
 # Copy the output, then SSH into your VM and add it:
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 # Then on the VM, run:
 mkdir -p ~/.ssh
 echo "PASTE_YOUR_PUBLIC_KEY_HERE" >> ~/.ssh/authorized_keys
@@ -71,7 +71,7 @@ exit
 **Or use ssh-copy-id (if available on Windows):**
 ```powershell
 # Install OpenSSH if needed, then:
-type $env:USERPROFILE\.ssh\vm_deploy_key.pub | ssh azureuser@20.51.236.86 "cat >> ~/.ssh/authorized_keys"
+type $env:USERPROFILE\.ssh\vm_deploy_key.pub | ssh azureuser@<VM_IP> "cat >> ~/.ssh/authorized_keys"
 ```
 
 ## Step 4: Add GitHub Secrets
@@ -85,7 +85,7 @@ Add these 3 secrets:
 
 ### Secret 1: VM_HOST
 - **Name**: `VM_HOST`
-- **Value**: `20.51.236.86`
+- **Value**: `<VM_IP>`
 - Click **Add secret**
 
 ### Secret 2: VM_USERNAME
@@ -112,7 +112,7 @@ Add these 3 secrets:
 SSH into your VM:
 
 ```powershell
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 ```
 
 Then run these commands on the VM:
@@ -161,7 +161,7 @@ git push
 Test your deployed API:
 
 ```powershell
-curl http://20.51.236.86/sayHello
+curl http://<VM_IP>/sayHello
 ```
 
 Expected response:
@@ -178,7 +178,7 @@ Expected response:
 ### Workflow Fails: SSH Connection Error
 - Verify SSH key is correctly added to GitHub secrets
 - Ensure public key is in VM's `~/.ssh/authorized_keys`
-- Test SSH manually: `ssh -i ~/.ssh/vm_deploy_key azureuser@20.51.236.86`
+- Test SSH manually: `ssh -i ~/.ssh/vm_deploy_key azureuser@<VM_IP>`
 
 ### Workflow Fails: Permission Denied
 - Ensure azureuser has sudo access on VM

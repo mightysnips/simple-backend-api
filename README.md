@@ -75,7 +75,7 @@ The project includes a GitHub Actions workflow that automatically deploys to a V
 Configure the following secrets in your GitHub repository (Settings > Secrets and variables > Actions):
 
 1. **VM_HOST**: The IP address or hostname of your VM
-   - Example: `20.51.236.86`
+   - Example: `<VM_IP>`
 
 2. **VM_USERNAME**: SSH username for the VM
    - Example: `azureuser`
@@ -92,7 +92,7 @@ Configure the following secrets in your GitHub repository (Settings > Secrets an
 
 1. Connect to your VM:
 ```bash
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 ```
 
 2. Ensure SSH key authentication is set up:
@@ -144,12 +144,12 @@ If you need to deploy manually:
 
 1. Copy files to VM:
 ```bash
-scp -r * azureuser@20.51.236.86:/home/azureuser/app
+scp -r * azureuser@<VM_IP>:/home/azureuser/app
 ```
 
 2. SSH into VM:
 ```bash
-ssh azureuser@20.51.236.86
+ssh azureuser@<VM_IP>
 cd /home/azureuser/app
 ```
 
@@ -174,7 +174,7 @@ After deployment, verify the API is running:
 curl http://localhost:80/sayHello
 
 # From external machine
-curl http://20.51.236.86/sayHello
+curl http://<VM_IP>/sayHello
 ```
 
 Expected response:
@@ -216,7 +216,7 @@ Running on port 80 (HTTP) requires elevated privileges. The deployment script ha
 1. Verify SSH key is correctly added to GitHub secrets
 2. Check VM firewall allows SSH (port 22)
 3. Verify SSH key is in VM's `~/.ssh/authorized_keys`
-4. Test SSH connection manually: `ssh -i ~/.ssh/your_key azureuser@20.51.236.86`
+4. Test SSH connection manually: `ssh -i ~/.ssh/your_key azureuser@<VM_IP>`
 
 ### GitHub Actions Workflow Fails
 
@@ -286,3 +286,15 @@ ISC
 
 Created for automated deployment demonstration.
 
+
+## Documentation
+
+Longer setup and deployment guides live in [`docs/`](docs):
+
+- [QUICKSTART.md](docs/QUICKSTART.md): fastest path from clone to running server
+- [GITHUB_SETUP.md](docs/GITHUB_SETUP.md): configuring the GitHub Actions deployment secrets
+- [DEPLOYMENT_SUMMARY.md](docs/DEPLOYMENT_SUMMARY.md): what gets deployed and where
+- [CHECKLIST.md](docs/CHECKLIST.md): step-by-step verification after a deploy
+- [VSCODE_GUIDE.md](docs/VSCODE_GUIDE.md): working on the project in VS Code
+
+> Replace `<VM_IP>` and `<VM_USER>` in the docs with your own server details. Never commit real credentials or keys.

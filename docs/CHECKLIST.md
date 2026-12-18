@@ -11,7 +11,7 @@ Use this checklist to ensure everything is set up correctly before deploying.
 
 ## GitHub Secrets Configuration
 
-- [ ] `VM_HOST` secret added (value: `20.51.236.86`)
+- [ ] `VM_HOST` secret added (value: `<VM_IP>`)
 - [ ] `VM_USERNAME` secret added (value: `azureuser`)
 - [ ] `VM_SSH_KEY` secret added (private SSH key content)
 - [ ] All secrets verified and saved
@@ -20,7 +20,7 @@ Use this checklist to ensure everything is set up correctly before deploying.
 
 - [ ] SSH key pair generated
 - [ ] Public key added to VM's `~/.ssh/authorized_keys`
-- [ ] SSH connection tested: `ssh -i ~/.ssh/your_key azureuser@20.51.236.86`
+- [ ] SSH connection tested: `ssh -i ~/.ssh/your_key azureuser@<VM_IP>`
 - [ ] Private key content copied to GitHub secret `VM_SSH_KEY`
 
 ## VM Preparation
@@ -52,14 +52,14 @@ Use this checklist to ensure everything is set up correctly before deploying.
 - [ ] GitHub Actions workflow triggered
 - [ ] Workflow completes successfully
 - [ ] Server is running on VM
-- [ ] API endpoint responds: `curl http://20.51.236.86/sayHello`
+- [ ] API endpoint responds: `curl http://<VM_IP>/sayHello`
 
 ## Verification
 
 - [ ] Server process is running: `ps aux | grep node`
 - [ ] Port 80 is listening: `sudo netstat -tulpn | grep :80`
 - [ ] API responds correctly: `curl http://localhost:80/sayHello`
-- [ ] API accessible from external: `curl http://20.51.236.86/sayHello`
+- [ ] API accessible from external: `curl http://<VM_IP>/sayHello`
 - [ ] Logs are being written: `cat /home/azureuser/app/app.log`
 
 ## Troubleshooting
